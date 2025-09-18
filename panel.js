@@ -3,9 +3,10 @@ const listEl = document.getElementById("list");
 const refreshBtn = document.getElementById("refresh");
 const clearBtn = document.getElementById("clear");
 
-function render(payload) {
+function renderCaptures(captures) {
   listEl.innerHTML = "";
-  if (!payload) {
+  
+  if (!captures || captures.length === 0) {
     metaEl.textContent = "No captures yet.";
     const empty = document.createElement("div");
     empty.className = "empty";
@@ -14,63 +15,79 @@ function render(payload) {
     return;
   }
 
-  const when = new Date(payload.capturedAt).toLocaleString();
-  const requestInfo = payload.requestNumber ? ` • Request #${payload.requestNumber}` : "";
-  const eventInfo = payload.totalEvents !== undefined ? ` • ${payload.totalEvents} events` : "";
-  metaEl.textContent = `Captured: ${when}${requestInfo}${eventInfo}`;
+  // Update meta with total count
+  const totalMetrics = captures.reduce((sum, c) => sum + (c.metrics?.length || 0), 0);
+  metaEl.innerHTML = `Total: ${captures.length} captures • ${totalMetrics} metrics`;
 
-  if (!payload.metrics || payload.metrics.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    if (payload.totalEvents > 0) {
-      empty.innerHTML = `
-        <div>✅ POST request detected!</div>
-        <div style="margin-top: 8px; font-size: 11px;">
-          Found ${payload.totalEvents} events but no performance metrics.
-        </div>
-        <div style="margin-top: 4px; font-size: 11px; color: #888;">
-          Looking for schema: app_bridge_embedded_apps_performance_metrics/1.1
-        </div>
-      `;
-    } else {
-      empty.textContent = "Request detected but no events found.";
-    }
-    listEl.appendChild(empty);
-    return;
-  }
-
-  // Add success header
-  const header = document.createElement("div");
-  header.style.cssText = "color: green; margin-bottom: 8px; font-weight: 600;";
-  header.textContent = `✅ Found ${payload.metrics.length} performance metrics:`;
-  listEl.appendChild(header);
-
-  for (const m of payload.metrics) {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.innerHTML = `
-      <div class="name">${m.metric_name ?? ""}</div>
-      <div class="value">${m.value ?? ""}</div>
+  // Display captures in reverse order (newest first)
+  captures.slice().reverse().forEach((capture, index) => {
+    const group = document.createElement("div");
+    group.className = "capture-group";
+    
+    const when = new Date(capture.capturedAt).toLocaleTimeString();
+    const header = document.createElement("div");
+    header.className = "capture-header";
+    header.innerHTML = `
+      <strong>Capture #${capture.requestNumber || (captures.length - index)}</strong>
+      • ${when}
+      • ${capture.totalEvents || 0} events
+      ${capture.hasMetrics ? `<span class="counter-badge">${capture.metrics.length} metrics</span>` : ''}
     `;
-    listEl.appendChild(row);
+    group.appendChild(header);
+
+    // Since we only store captures with metrics, this should always be true
+    capture.metrics.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "metric-row";
+      row.innerHTML = `
+        <div class="name">${m.metric_name ?? ""}</div>
+        <div class="value">${m.value ?? ""}</div>
+      `;
+      group.appendChild(row);
+    });
+    
+    listEl.appendChild(group);
+  });
+}
+
+// Render single payload for backward compatibility
+function render(payload) {
+  if (payload) {
+    renderCaptures([payload]);
+  } else {
+    renderCaptures([]);
   }
 }
 
 refreshBtn.addEventListener("click", async () => {
-  const { monorailLatest } = await chrome.storage.local.get("monorailLatest");
-  render(monorailLatest);
+  const { monorailCaptures } = await chrome.storage.local.get("monorailCaptures");
+  renderCaptures(monorailCaptures);
 });
 
 clearBtn.addEventListener("click", async () => {
-  await chrome.storage.local.remove("monorailLatest");
+  await chrome.storage.local.remove(["monorailCaptures", "monorailLatest"]);
   chrome.action.setBadgeText({ text: "" });
-  render(null);
+  renderCaptures([]);
 });
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg?.type === "MONORAIL_CAPTURED") {
-    render(msg.payload);
+    if (msg.allCaptures) {
+      renderCaptures(msg.allCaptures);
+    } else {
+      render(msg.payload);
+    }
   }
 });
 
-chrome.storage.local.get("monorailLatest").then(({ monorailLatest }) => render(monorailLatest));
+// Load existing captures on startup
+chrome.storage.local.get("monorailCaptures").then(({ monorailCaptures }) => {
+  if (monorailCaptures) {
+    renderCaptures(monorailCaptures);
+  } else {
+    // Fallback to single capture for backward compatibility
+    chrome.storage.local.get("monorailLatest").then(({ monorailLatest }) => {
+      render(monorailLatest);
+    });
+  }
+});

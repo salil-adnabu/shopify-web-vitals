@@ -79,22 +79,40 @@ chrome.webRequest.onBeforeRequest.addListener(
     const metrics = extractMetrics(parsed);
     console.log("📊 Extracted metrics:", metrics);
     
-    // Store ALL requests, even without metrics
+    // Only store if we have metrics
+    if (metrics.length === 0) {
+      console.log("⏭️ No metrics found, skipping storage");
+      return;
+    }
+    
     const payload = {
       capturedAt: Date.now(),
       url: details.url,
       metrics,
-      hasMetrics: metrics.length > 0,
+      hasMetrics: true,
       totalEvents: parsed.events?.length || 0,
       requestNumber: requestCounter
     };
 
-    await chrome.storage.local.set({ monorailLatest: payload });
-    chrome.runtime.sendMessage({ type: "MONORAIL_CAPTURED", payload });
+    // Get existing captures and append new one
+    const { monorailCaptures = [] } = await chrome.storage.local.get("monorailCaptures");
+    monorailCaptures.push(payload);
+    
+    // Keep only last 100 captures to avoid storage issues
+    if (monorailCaptures.length > 100) {
+      monorailCaptures.shift();
+    }
+    
+    await chrome.storage.local.set({ 
+      monorailCaptures,
+      monorailLatest: payload // Keep for backward compatibility
+    });
+    
+    chrome.runtime.sendMessage({ type: "MONORAIL_CAPTURED", payload, allCaptures: monorailCaptures });
 
-    // Show request count even if no metrics
+    // Show metrics count in badge
     chrome.action.setBadgeText({ 
-      text: metrics.length > 0 ? String(metrics.length) : "R" + requestCounter 
+      text: String(metrics.length)
     });
     
     console.log("💾 Stored payload:", payload);
