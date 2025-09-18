@@ -12,12 +12,15 @@ This is a Chrome Extension (Manifest V3) that intercepts and displays Shopify Ap
 1. **service_worker.js** uses `chrome.webRequest.onBeforeRequest` to intercept POST requests
 2. Filters for schema ID: `app_bridge_embedded_apps_performance_metrics/1.1`
 3. Extracts `metric_name` and `value` from event payloads
-4. Stores in `chrome.storage.local` and broadcasts via `chrome.runtime.sendMessage`
+4. Only stores captures containing web vitals metrics (ignores non-metric requests)
+5. Accumulates metrics in array (up to 100 captures) in `chrome.storage.local`
+6. Broadcasts updates via `chrome.runtime.sendMessage`
 
 ### UI Components
 - **Side Panel**: Always-available, non-blocking UI (not a popup)
-- **panel.html/js**: Displays metrics list with real-time updates
+- **panel.html/js**: Displays metrics with color-coded performance indicators
 - Auto-updates when background sends `MONORAIL_CAPTURED` message
+- Shows accumulated metrics from multiple page loads
 
 ## Common Development Tasks
 
@@ -38,8 +41,14 @@ Modify `extractMetrics()` in service_worker.js:112-126 to handle additional sche
 
 - **Request Body Decoding**: Raw request bodies arrive as byte arrays, decoded via `decodeBody()` function
 - **Message Passing**: Uses `chrome.runtime.sendMessage` for service worker → panel communication
-- **Storage Key**: Latest metrics stored under `monorailLatest` key in chrome.storage.local
+- **Storage Keys**: 
+  - `monorailCaptures`: Array of all captures (up to 100)
+  - `monorailLatest`: Single latest capture (backward compatibility)
 - **Badge Updates**: Shows count of metrics per capture on extension icon
+- **Color Coding**: Metrics are color-coded based on Google's Core Web Vitals thresholds:
+  - Green: Good performance
+  - Yellow: Needs improvement
+  - Red: Poor performance
 
 ## Chrome Extension APIs Used
 
@@ -51,15 +60,19 @@ Modify `extractMetrics()` in service_worker.js:112-126 to handle additional sche
 
 ## Performance Metrics Captured
 
-Typical metrics from Shopify App Bridge:
-- TTFB (Time To First Byte)
-- CLS (Cumulative Layout Shift)
-- LCP (Largest Contentful Paint)
-- FCP (First Contentful Paint)
-- Custom app-specific metrics
+Typical metrics from Shopify App Bridge with thresholds:
+- **TTFB** (Time To First Byte): Good ≤ 800ms, Poor > 1800ms
+- **CLS** (Cumulative Layout Shift): Good ≤ 0.1, Poor > 0.25
+- **LCP** (Largest Contentful Paint): Good ≤ 2500ms, Poor > 4000ms
+- **FCP** (First Contentful Paint): Good ≤ 1800ms, Poor > 3000ms
+- **FID** (First Input Delay): Good ≤ 100ms, Poor > 300ms
+- **INP** (Interaction to Next Paint): Good ≤ 200ms, Poor > 500ms
 
 ## Security Considerations
 
-- Extension only has permission for `monorail-edge.shopifysvc.com`
+- Extension has permissions for:
+  - `monorail-edge.shopifysvc.com` (to intercept metrics)
+  - `admin.shopify.com` and `*.myshopify.com` (for request context)
 - No external data transmission
 - All data stored locally in browser
+- Automatically limits storage to last 100 captures

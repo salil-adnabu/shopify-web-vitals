@@ -1,20 +1,23 @@
-# Monorail Metrics Inspector
+# Shopify Web Vitals Monitor
 
-A Chrome extension that intercepts and displays Shopify App Bridge performance metrics (Web Vitals) from Monorail POST requests in a convenient side panel.
+A Chrome extension that monitors and analyzes Core Web Vitals (LCP, FCP, CLS, TTFB) for Shopify Admin pages with real-time color-coded performance indicators.
 
 ## Features
 
-- Intercepts POST requests to `monorail-edge.shopifysvc.com/unstable/produce_batch`
-- Filters for `app_bridge_embedded_apps_performance_metrics/1.1` schema events
-- Displays performance metrics in a side panel:
-  - TTFB (Time To First Byte)
-  - CLS (Cumulative Layout Shift)
-  - LCP (Largest Contentful Paint)
-  - FCP (First Contentful Paint)
-  - And other custom metrics
-- Real-time updates with badge count
-- Persistent storage of latest metrics
-- Clear and refresh functionality
+- **Real-time Web Vitals Monitoring**: Captures performance metrics from Shopify Admin pages
+- **Color-Coded Indicators**: 
+  - 🟢 Green: Good performance
+  - 🟡 Yellow: Needs improvement
+  - 🔴 Red: Poor performance
+- **Core Metrics Tracked**:
+  - **LCP** (Largest Contentful Paint): Good ≤ 2.5s, Poor > 4s
+  - **FCP** (First Contentful Paint): Good ≤ 1.8s, Poor > 3s
+  - **CLS** (Cumulative Layout Shift): Good ≤ 0.1, Poor > 0.25
+  - **TTFB** (Time to First Byte): Good ≤ 800ms, Poor > 1.8s
+- **Accumulates Metrics**: Stores up to 100 captures for historical analysis
+- **Smart Formatting**: Automatically converts milliseconds to seconds for readability
+- **Non-intrusive Side Panel**: Always accessible without blocking your work
+- **Badge Notifications**: Shows metric count on extension icon
 
 ## Installation
 
@@ -44,14 +47,14 @@ A Chrome extension that intercepts and displays Shopify App Bridge performance m
 
 ## How It Works
 
-The extension uses Chrome's webRequest API to intercept POST requests to Shopify's Monorail service. When a request contains App Bridge performance metrics:
+The extension monitors Web Vitals by intercepting telemetry data sent to Shopify's monitoring service:
 
-1. The service worker parses the request body
-2. Filters for the specific schema ID
-3. Extracts metric names and values
-4. Stores them in Chrome's local storage
-5. Broadcasts updates to the side panel
-6. Updates the badge with the count of metrics
+1. **Intercepts** POST requests to `monorail-edge.shopifysvc.com`
+2. **Filters** for App Bridge performance metrics schema
+3. **Extracts** Core Web Vitals values (LCP, FCP, CLS, TTFB)
+4. **Analyzes** metrics against Google's official thresholds
+5. **Displays** color-coded results in the side panel
+6. **Accumulates** metrics across multiple page loads for trend analysis
 
 ## Development
 

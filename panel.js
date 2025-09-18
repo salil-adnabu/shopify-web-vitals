@@ -3,6 +3,75 @@ const listEl = document.getElementById("list");
 const refreshBtn = document.getElementById("refresh");
 const clearBtn = document.getElementById("clear");
 
+// Web Vitals thresholds based on Google's official guidelines
+const THRESHOLDS = {
+  LCP: { good: 2500, poor: 4000, unit: 'ms' },
+  FCP: { good: 1800, poor: 3000, unit: 'ms' },
+  CLS: { good: 0.1, poor: 0.25, unit: '' },
+  TTFB: { good: 800, poor: 1800, unit: 'ms' },
+  FID: { good: 100, poor: 300, unit: 'ms' },
+  INP: { good: 200, poor: 500, unit: 'ms' }
+};
+
+function getMetricStatus(metricName, value) {
+  const threshold = THRESHOLDS[metricName];
+  if (!threshold) return 'unknown';
+  
+  const numValue = parseFloat(value);
+  if (isNaN(numValue)) return 'unknown';
+  
+  if (numValue <= threshold.good) return 'good';
+  if (numValue <= threshold.poor) return 'needs-improvement';
+  return 'poor';
+}
+
+function formatMetricValue(metricName, value) {
+  const threshold = THRESHOLDS[metricName];
+  const numValue = parseFloat(value);
+  
+  if (isNaN(numValue)) return value;
+  
+  // Format based on metric type
+  if (metricName === 'CLS') {
+    // CLS is a score, show with 3 decimal places
+    return numValue.toFixed(3);
+  } else if (threshold && threshold.unit === 'ms') {
+    // Time-based metrics
+    if (numValue >= 1000) {
+      return (numValue / 1000).toFixed(2);
+    }
+    return Math.round(numValue).toString();
+  }
+  
+  return numValue.toFixed(2);
+}
+
+function getMetricUnit(metricName, value) {
+  const threshold = THRESHOLDS[metricName];
+  if (!threshold) return '';
+  
+  if (metricName === 'CLS') return ''; // CLS has no unit
+  
+  const numValue = parseFloat(value);
+  if (threshold.unit === 'ms' && numValue >= 1000) {
+    return 's'; // Show seconds for values over 1000ms
+  }
+  
+  return threshold.unit;
+}
+
+function getMetricDisplayName(metricName) {
+  const displayNames = {
+    'TTFB': 'Time to First Byte',
+    'FCP': 'First Contentful Paint',
+    'LCP': 'Largest Contentful Paint',
+    'CLS': 'Cumulative Layout Shift',
+    'FID': 'First Input Delay',
+    'INP': 'Interaction to Next Paint'
+  };
+  return displayNames[metricName] || metricName;
+}
+
 function renderCaptures(captures) {
   listEl.innerHTML = "";
   
@@ -27,22 +96,47 @@ function renderCaptures(captures) {
     const when = new Date(capture.capturedAt).toLocaleTimeString();
     const header = document.createElement("div");
     header.className = "capture-header";
-    header.innerHTML = `
+    
+    const headerLeft = document.createElement("div");
+    headerLeft.innerHTML = `
       <strong>Capture #${capture.requestNumber || (captures.length - index)}</strong>
       • ${when}
       • ${capture.totalEvents || 0} events
-      ${capture.hasMetrics ? `<span class="counter-badge">${capture.metrics.length} metrics</span>` : ''}
     `;
+    
+    const headerRight = document.createElement("div");
+    headerRight.innerHTML = `<span class="counter-badge">${capture.metrics.length} metrics</span>`;
+    
+    header.appendChild(headerLeft);
+    header.appendChild(headerRight);
     group.appendChild(header);
 
     // Since we only store captures with metrics, this should always be true
     capture.metrics.forEach(m => {
+      const status = getMetricStatus(m.metric_name, m.value);
+      const formattedValue = formatMetricValue(m.metric_name, m.value);
+      const unit = getMetricUnit(m.metric_name, m.value);
+      const displayName = getMetricDisplayName(m.metric_name);
+      
       const row = document.createElement("div");
-      row.className = "metric-row";
-      row.innerHTML = `
-        <div class="name">${m.metric_name ?? ""}</div>
-        <div class="value">${m.value ?? ""}</div>
+      row.className = `metric-row ${status}`;
+      
+      const nameDiv = document.createElement("div");
+      nameDiv.className = "metric-name";
+      nameDiv.innerHTML = `
+        <span class="status-dot"></span>
+        <span title="${displayName}">${m.metric_name}</span>
       `;
+      
+      const valueDiv = document.createElement("div");
+      valueDiv.className = `metric-value metric-${status}`;
+      valueDiv.innerHTML = `
+        ${formattedValue}
+        ${unit ? `<span class="metric-unit">${unit}</span>` : ''}
+      `;
+      
+      row.appendChild(nameDiv);
+      row.appendChild(valueDiv);
       group.appendChild(row);
     });
     
