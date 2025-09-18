@@ -1,5 +1,4 @@
-console.log("🚀 Service Worker Started!");
-console.log("📡 Registering webRequest listener for:", "https://monorail-edge.shopifysvc.com/unstable/produce_batch");
+// Service Worker initialization
 
 function decodeBody(rawParts) {
   try {
@@ -40,50 +39,31 @@ let requestCounter = 0;
 
 chrome.webRequest.onBeforeRequest.addListener(
   async (details) => {
-    console.log("🔍 Intercepted request:", details.url, details.method);
-    
-    if (details.method !== "POST") {
-      console.log("⏭️ Skipping non-POST request");
-      return;
-    }
+    if (details.method !== "POST") return;
 
     requestCounter++;
-    console.log(`📦 POST Request #${requestCounter} intercepted`);
 
     const rb = details.requestBody;
-    if (!rb) {
-      console.log("❌ No request body found");
-      return;
-    }
+    if (!rb) return;
 
     let jsonStr = null;
     if (rb.raw && rb.raw.length > 0) {
       jsonStr = decodeBody(rb.raw);
-      console.log("📝 Decoded body length:", jsonStr?.length || 0);
     }
     
-    if (!jsonStr) {
-      console.log("❌ Could not decode body");
-      return;
-    }
+    if (!jsonStr) return;
 
     let parsed;
     try {
       parsed = JSON.parse(jsonStr);
-      console.log("✅ Parsed JSON, events count:", parsed.events?.length || 0);
     } catch (e) {
-      console.error("❌ JSON parse error:", e);
       return;
     }
 
     const metrics = extractMetrics(parsed);
-    console.log("📊 Extracted metrics:", metrics);
     
     // Only store if we have metrics
-    if (metrics.length === 0) {
-      console.log("⏭️ No metrics found, skipping storage");
-      return;
-    }
+    if (metrics.length === 0) return;
     
     const payload = {
       capturedAt: Date.now(),
@@ -114,27 +94,7 @@ chrome.webRequest.onBeforeRequest.addListener(
     chrome.action.setBadgeText({ 
       text: String(metrics.length)
     });
-    
-    console.log("💾 Stored payload:", payload);
   },
   { urls: ["https://monorail-edge.shopifysvc.com/unstable/produce_batch"] },
   ["requestBody"]
 );
-
-console.log("✅ webRequest listener registered successfully!");
-
-// Add a simple debug listener for ANY monorail request
-chrome.webRequest.onBeforeRequest.addListener(
-  (details) => {
-    console.log("🎯 ANY Monorail request detected:", {
-      url: details.url,
-      method: details.method,
-      type: details.type,
-      hasBody: !!details.requestBody
-    });
-  },
-  { urls: ["https://monorail-edge.shopifysvc.com/*"] },
-  []
-);
-
-console.log("🔍 Debug listener also registered for all monorail requests");

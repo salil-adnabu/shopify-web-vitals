@@ -2,6 +2,10 @@
 
 A Chrome extension that monitors and analyzes Core Web Vitals (LCP, FCP, CLS, TTFB) for Shopify Admin pages with real-time color-coded performance indicators.
 
+![Chrome Web Store Version](https://img.shields.io/badge/version-1.0.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Chrome](https://img.shields.io/badge/Chrome-114%2B-orange)
+
 ## Features
 
 - **Real-time Web Vitals Monitoring**: Captures performance metrics from Shopify Admin pages
@@ -93,10 +97,33 @@ The extension requires:
 - Threshold alerts
 - Multiple capture sessions
 
+## Why This Extension?
+
+This extension helps Shopify app developers and store owners monitor the real-world performance of their Shopify Admin pages. By visualizing Core Web Vitals with color-coded indicators, you can quickly identify performance bottlenecks and ensure a smooth user experience.
+
+## Browser Support
+
+- Chrome 114+ (required for Side Panel API)
+- Edge 114+ (Chromium-based)
+
+## Privacy
+
+- All data is stored locally in your browser
+- No data is transmitted to external servers
+- No analytics or tracking
+
 ## License
 
-[Add your license here]
+MIT License - See [LICENSE](LICENSE) file for details
 
 ## Contributing
 
-[Add contribution guidelines if needed]
+Contributions are welcome! Feel free to:
+- Fork the repository
+- Create a feature branch
+- Submit a pull request
+- Report issues or suggest improvements
+
+## Disclaimer
+
+This is an independent project and is not affiliated with or endorsed by Shopify Inc.

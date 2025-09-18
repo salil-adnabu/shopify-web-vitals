@@ -1,0 +1,28 @@
+{
+  "name": "shopify-web-vitals-monitor",
+  "version": "1.0.0",
+  "description": "Chrome extension to monitor and analyze Core Web Vitals (LCP, FCP, CLS, TTFB) for Shopify Admin pages",
+  "keywords": [
+    "shopify",
+    "web-vitals",
+    "performance",
+    "chrome-extension",
+    "core-web-vitals",
+    "monitoring",
+    "lcp",
+    "fcp",
+    "cls",
+    "ttfb"
+  ],
+  "author": "Salil Panikkaveettil",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/salil-adnabu/shopify-web-vitals.git"
+  },
+  "bugs": {
+    "url": "https://github.com/salil-adnabu/shopify-web-vitals/issues"
+  },
+  "homepage": "https://github.com/salil-adnabu/shopify-web-vitals#readme",
+  "private": false
+}
