@@ -6,6 +6,10 @@ A Chrome extension that monitors and analyzes Core Web Vitals (LCP, FCP, CLS, TT
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Chrome](https://img.shields.io/badge/Chrome-114%2B-orange)
 
+## Screenshots
+
+<img width="1473" height="944" alt="Screenshot 2025-09-18 at 6 23 58 PM" src="https://github.com/user-attachments/assets/f1166f51-379d-4c63-b039-735d431ea621" />
+
 ## Features
 
 - **Real-time Web Vitals Monitoring**: Captures performance metrics from Shopify Admin pages
