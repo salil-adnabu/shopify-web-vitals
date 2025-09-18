@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Monorail Metrics Inspector",
+  "version": "0.3.0",
+  "description": "Shows app_bridge_embedded_apps_performance_metrics from Shopify Monorail POSTs in a side panel.",
+  "permissions": ["webRequest", "storage"],
+  "host_permissions": ["https://monorail-edge.shopifysvc.com/*"],
+  "background": {
+    "service_worker": "service_worker.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "Monorail Metrics Inspector"
+  }
+}
