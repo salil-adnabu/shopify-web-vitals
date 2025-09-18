@@ -9,21 +9,41 @@ function render(payload) {
     metaEl.textContent = "No captures yet.";
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "Trigger Shopify Admin to send metrics…";
+    empty.textContent = "Waiting for Shopify Admin requests...";
     listEl.appendChild(empty);
     return;
   }
 
   const when = new Date(payload.capturedAt).toLocaleString();
-  metaEl.textContent = `Captured: ${when} • URL: ${payload.url}`;
+  const requestInfo = payload.requestNumber ? ` • Request #${payload.requestNumber}` : "";
+  const eventInfo = payload.totalEvents !== undefined ? ` • ${payload.totalEvents} events` : "";
+  metaEl.textContent = `Captured: ${when}${requestInfo}${eventInfo}`;
 
   if (!payload.metrics || payload.metrics.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "No matching metrics in the last capture.";
+    if (payload.totalEvents > 0) {
+      empty.innerHTML = `
+        <div>✅ POST request detected!</div>
+        <div style="margin-top: 8px; font-size: 11px;">
+          Found ${payload.totalEvents} events but no performance metrics.
+        </div>
+        <div style="margin-top: 4px; font-size: 11px; color: #888;">
+          Looking for schema: app_bridge_embedded_apps_performance_metrics/1.1
+        </div>
+      `;
+    } else {
+      empty.textContent = "Request detected but no events found.";
+    }
     listEl.appendChild(empty);
     return;
   }
+
+  // Add success header
+  const header = document.createElement("div");
+  header.style.cssText = "color: green; margin-bottom: 8px; font-weight: 600;";
+  header.textContent = `✅ Found ${payload.metrics.length} performance metrics:`;
+  listEl.appendChild(header);
 
   for (const m of payload.metrics) {
     const row = document.createElement("div");
