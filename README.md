@@ -1,6 +1,15 @@
-# Shopify Web Vitals Monitor
+# Shopify Web Vitals Monitor for Embedded Apps
 
-A Chrome extension that monitors and analyzes Core Web Vitals (LCP, FCP, CLS, TTFB) for Shopify Admin pages with real-time color-coded performance indicators.
+A Chrome extension for **Shopify app developers** to monitor and analyze Core Web Vitals (LCP, FCP, CLS, TTFB) of their embedded apps within Shopify Admin, helping meet performance requirements for the **Built for Shopify** badge.
+
+## 🎯 Who is this for?
+
+This tool is specifically designed for:
+- **Shopify embedded app developers** building apps for the Shopify App Store
+- Developers working on **Built for Shopify** requirements
+- Teams optimizing embedded app performance in Shopify Admin
+
+> **Note:** This extension tracks web vitals of embedded apps running inside Shopify Admin, NOT storefront/online store performance.
 
 ![Chrome Web Store Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -12,7 +21,7 @@ A Chrome extension that monitors and analyzes Core Web Vitals (LCP, FCP, CLS, TT
 
 ## Features
 
-- **Real-time Web Vitals Monitoring**: Captures performance metrics from Shopify Admin pages
+- **Real-time Embedded App Monitoring**: Captures performance metrics from your embedded app in Shopify Admin
 - **Color-Coded Indicators**: 
   - 🟢 Green: Good performance
   - 🟡 Yellow: Needs improvement
@@ -45,24 +54,24 @@ A Chrome extension that monitors and analyzes Core Web Vitals (LCP, FCP, CLS, TT
 
 ## Usage
 
-1. Click the extension icon in the toolbar
-2. Select "Open side panel" from the menu
-3. Pin the side panel for easy access (optional)
-4. Navigate to any Shopify Admin page
-5. The side panel will automatically update when performance metrics are captured
+1. Install the extension in Chrome
+2. Click the extension icon in the toolbar
+3. Click to open the side panel
+4. Navigate to your embedded app in Shopify Admin
+5. The panel will automatically capture and display your app's Web Vitals
 6. Use the "Refresh" button to manually reload stored metrics
 7. Use the "Clear" button to remove all stored metrics
 
 ## How It Works
 
-The extension monitors Web Vitals by intercepting telemetry data sent to Shopify's monitoring service:
+The extension monitors your embedded app's performance by intercepting App Bridge telemetry:
 
-1. **Intercepts** POST requests to `monorail-edge.shopifysvc.com`
-2. **Filters** for App Bridge performance metrics schema
-3. **Extracts** Core Web Vitals values (LCP, FCP, CLS, TTFB)
+1. **Intercepts** App Bridge performance metrics sent to `monorail-edge.shopifysvc.com`
+2. **Filters** for embedded app performance data (`app_bridge_embedded_apps_performance_metrics`)
+3. **Extracts** Core Web Vitals values from your app
 4. **Analyzes** metrics against Google's official thresholds
-5. **Displays** color-coded results in the side panel
-6. **Accumulates** metrics across multiple page loads for trend analysis
+5. **Displays** color-coded results to help you meet Built for Shopify requirements
+6. **Accumulates** metrics across multiple app loads for performance trends
 
 ## Development
 
@@ -103,7 +112,15 @@ The extension requires:
 
 ## Why This Extension?
 
-This extension helps Shopify app developers and store owners monitor the real-world performance of their Shopify Admin pages. By visualizing Core Web Vitals with color-coded indicators, you can quickly identify performance bottlenecks and ensure a smooth user experience.
+**Built for Shopify** requires embedded apps to meet specific performance standards. This extension helps app developers:
+
+- **Monitor real performance** of their embedded apps in production
+- **Identify bottlenecks** before they impact merchant experience
+- **Meet Built for Shopify requirements** for app performance
+- **Track improvements** over time with historical data
+- **Debug performance issues** with detailed metrics
+
+> The Built for Shopify badge requires excellent app quality, including performance. Use this tool to ensure your app meets Shopify's standards.
 
 ## Browser Support
 

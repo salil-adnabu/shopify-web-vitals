@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Chrome Extension (Manifest V3) that intercepts and displays Shopify App Bridge performance metrics from Monorail POST requests. The extension specifically targets web vitals data sent to `monorail-edge.shopifysvc.com/unstable/produce_batch`.
+This is a Chrome Extension (Manifest V3) for Shopify embedded app developers to monitor their app's Core Web Vitals performance within Shopify Admin. It intercepts App Bridge performance telemetry to help developers meet Built for Shopify performance requirements. The extension specifically captures metrics from the `app_bridge_embedded_apps_performance_metrics` schema sent to `monorail-edge.shopifysvc.com/unstable/produce_batch`.
 
 ## Key Architecture
 

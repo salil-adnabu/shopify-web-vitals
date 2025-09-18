@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shopify Web Vitals Monitor",
   "version": "1.0.0",
-  "description": "Monitor and analyze Web Vitals (LCP, FCP, CLS, TTFB) for Shopify Admin pages with color-coded performance indicators.",
+  "description": "Monitor Core Web Vitals of your Shopify embedded app. Helps developers meet Built for Shopify performance requirements.",
   "permissions": ["webRequest", "storage", "sidePanel"],
   "host_permissions": [
     "https://monorail-edge.shopifysvc.com/*",
