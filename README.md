@@ -38,9 +38,25 @@ This tool is specifically designed for:
 
 ## Installation
 
+### Option 1: Download Ready-to-Use ZIP (Recommended for Non-Technical Users)
+
+1. **Download the latest release:**
+   - Go to [Releases](https://github.com/salil-adnabu/shopify-web-vitals/releases)
+   - Download `shopify-web-vitals-vX.X.X.zip`
+   
+2. **Install in Chrome:**
+   - Extract the ZIP file
+   - Open `chrome://extensions/`
+   - Enable "Developer mode"
+   - Click "Load unpacked" and select the extracted folder
+   
+📖 **[Detailed Installation Guide for Non-Technical Users](INSTALLATION.md)**
+
+### Option 2: Clone Repository (For Developers)
+
 1. Clone this repository:
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/salil-adnabu/shopify-web-vitals.git
    cd shopify-web-vitals
    ```
 
@@ -51,6 +67,14 @@ This tool is specifically designed for:
 4. Click "Load unpacked" and select this project directory
 
 5. The extension icon will appear in your Chrome toolbar
+
+### Building from Source
+
+To create a distributable ZIP file:
+```bash
+./build.sh
+```
+This will create `shopify-web-vitals-vX.X.X.zip` in the project directory.
 
 ## Usage
 

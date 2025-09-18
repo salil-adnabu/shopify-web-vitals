@@ -22,3 +22,6 @@ node_modules/
 # Build output (if added later)
 dist/
 build/
+
+# Generated ZIP files
+*.zip
