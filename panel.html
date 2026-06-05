@@ -1,134 +1,297 @@
 <!doctype html>
-<html>
+<html data-theme="light">
   <head>
     <meta charset="utf-8" />
     <title>Shopify Web Vitals</title>
     <style>
-      body { font-family: system-ui, Arial, sans-serif; margin: 12px; }
-      h3 { margin: 0 0 8px; }
-      .muted { color: #666; font-size: 12px; margin-bottom: 8px; }
-      .row { display: flex; justify-content: space-between; padding: 6px 8px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 6px; }
-      .name { font-weight: 600; }
-      .value { margin-left: 12px; }
-      .empty { color: #999; font-style: italic; }
-      .controls { display:flex; gap:8px; margin: 8px 0 12px; }
-      button { padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; cursor: pointer; }
-      button:hover { background: #f7f7f7; }
-      #list { max-height: calc(100vh - 150px); overflow-y: auto; padding-right: 5px; }
-      .capture-group { 
-        margin-bottom: 16px; 
-        padding: 12px; 
-        background: white; 
-        border-radius: 10px;
-        border: 1px solid #e0e0e0;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      html[data-theme="light"] {
+        --bg: #ffffff;
+        --fg: #1a1a1a;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --card: #ffffff;
+        --row: #fafafa;
+        --row-hover: #f3f4f6;
+        --stripe: #f1f5f9;
+        --key-bg: #eef2f7;
+        --accent: #2563eb;
+        --accent-fg: #ffffff;
+        --chip-bg: #f3f4f6;
+        --chip-fg: #374151;
+        --good-bg: #f0fdf4;
+        --good-fg: #166534;
+        --good-line: #16a34a;
+        --warn-bg: #fffbeb;
+        --warn-fg: #92400e;
+        --warn-line: #f59e0b;
+        --poor-bg: #fef2f2;
+        --poor-fg: #991b1b;
+        --poor-line: #ef4444;
+        --unknown-bg: #f3f4f6;
+        --unknown-fg: #4b5563;
+        --unknown-line: #9ca3af;
       }
-      .capture-header { 
-        font-size: 12px; 
-        color: #666; 
+      html[data-theme="dark"] {
+        --bg: #0f172a;
+        --fg: #e2e8f0;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --card: #111827;
+        --row: #0b1220;
+        --row-hover: #111c30;
+        --stripe: #131e35;
+        --key-bg: #15213b;
+        --accent: #60a5fa;
+        --accent-fg: #0f172a;
+        --chip-bg: #1f2937;
+        --chip-fg: #cbd5e1;
+        --good-bg: #052e1a;
+        --good-fg: #4ade80;
+        --good-line: #22c55e;
+        --warn-bg: #2a1d05;
+        --warn-fg: #fbbf24;
+        --warn-line: #f59e0b;
+        --poor-bg: #2a0a0a;
+        --poor-fg: #fca5a5;
+        --poor-line: #ef4444;
+        --unknown-bg: #1f2937;
+        --unknown-fg: #9ca3af;
+        --unknown-line: #6b7280;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+        margin: 14px;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      h3 { margin: 0 0 4px; font-size: 16px; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .endpoint { word-break: break-all; }
+      .controls { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; align-items: center; }
+      .controls .spacer { flex: 1; }
+      button {
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--fg);
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.12s ease, border-color 0.12s ease, transform 0.05s ease;
+      }
+      button:hover { background: var(--row-hover); }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      button:active { transform: scale(0.97); }
+      button.active {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+      }
+      button#pause.paused {
+        background: var(--warn-line);
+        color: #1a1a1a;
+        border-color: var(--warn-line);
+      }
+      button.icon {
+        padding: 6px 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .toast {
+        font-size: 12px;
+        padding: 7px 11px;
+        border-radius: 6px;
+        background: var(--good-bg);
+        color: var(--good-fg);
+        margin-bottom: 10px;
+        opacity: 1;
+        transition: opacity 0.3s ease;
+      }
+      .toast.fade { opacity: 0; }
+      #list { max-height: calc(100vh - 170px); overflow-y: auto; padding-right: 4px; }
+      .session-group {
+        margin-bottom: 10px;
+        padding: 12px;
+        background: var(--card);
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .session-header {
+        font-size: 12px;
+        color: var(--muted);
         margin-bottom: 10px;
         padding-bottom: 8px;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--border);
+      }
+      .session-title {
+        color: var(--fg);
+        font-weight: 600;
+        font-size: 14px;
+        word-break: break-all;
+      }
+      .session-sub {
+        margin-top: 3px;
+        font-size: 11px;
+      }
+      .metric-detail { margin: 3px 0; }
+      .metric-detail > summary {
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+      }
+      .metric-detail > summary::-webkit-details-marker { display: none; }
+      .metric-row {
         display: flex;
-        align-items: center;
         justify-content: space-between;
-      }
-      .metric-row { 
-        display: flex; 
-        justify-content: space-between; 
         align-items: center;
-        padding: 8px 10px;
-        margin: 4px 0;
+        padding: 7px 11px;
         border-radius: 6px;
-        background: #fafafa;
-        transition: all 0.2s ease;
+        background: var(--row);
       }
-      .metric-row:hover {
-        background: #f5f5f5;
-      }
+      .metric-row:hover { background: var(--row-hover); }
       .metric-name {
         font-weight: 600;
-        font-size: 13px;
-        color: #333;
+        font-size: 14px;
         display: flex;
         align-items: center;
         gap: 8px;
       }
-      .metric-value {
-        font-family: 'SF Mono', Monaco, monospace;
-        font-size: 14px;
-        font-weight: 500;
-        padding: 4px 8px;
-        border-radius: 4px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
+      .caret {
+        display: inline-block;
+        width: 0; height: 0;
+        border-left: 4px solid var(--muted);
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.15s ease;
       }
-      .metric-unit {
+      details[open] > summary .caret { transform: rotate(90deg); }
+      .metric-body {
+        margin: 4px 0 6px 8px;
+        padding: 8px 0 0;
+        background: var(--row);
+        border-left: 2px solid var(--border);
+        border-radius: 0 6px 6px 0;
+        font-family: 'SF Mono', Menlo, Consolas, monospace;
         font-size: 11px;
-        opacity: 0.7;
+        color: var(--fg);
+        overflow: hidden;
       }
-      .counter-badge {
-        background: #007cba;
-        color: white;
-        padding: 2px 8px;
-        border-radius: 12px;
+      .highlight-btn {
+        font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
         font-size: 11px;
+        padding: 4px 10px;
+        margin: 0 10px 8px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--accent);
+        cursor: pointer;
         font-weight: 600;
       }
-      
-      /* Color indicators */
-      .status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
+      .highlight-btn:hover { background: var(--row-hover); }
+      .highlight-btn:active { transform: scale(0.97); }
+      .no-data { padding: 8px 12px; font-style: italic; }
+      .prop-table {
+        border-top: 1px solid var(--border);
+      }
+      .prop-row {
+        display: grid;
+        grid-template-columns: minmax(120px, 30%) 1fr;
+        column-gap: 12px;
+        padding: 5px 12px;
+        align-items: start;
+        border-bottom: 1px solid var(--border);
+      }
+      .prop-row:last-child { border-bottom: none; }
+      .prop-row:nth-of-type(even) { background: var(--stripe); }
+      .prop-row.prop-group { background: var(--key-bg); }
+      .prop-key {
+        color: var(--muted);
+        font-weight: 600;
+        word-break: break-word;
+      }
+      .prop-val {
+        word-break: break-word;
+        min-width: 0;
+        line-height: 1.45;
+      }
+      .prop-depth-1 .prop-key { padding-left: 14px; opacity: 0.95; }
+      .prop-depth-2 .prop-key { padding-left: 28px; opacity: 0.9; }
+      .prop-depth-3 .prop-key { padding-left: 42px; opacity: 0.85; }
+      .v-string  { color: var(--good-fg); }
+      .v-number  { color: var(--accent); font-weight: 600; }
+      .v-boolean { color: var(--warn-fg); font-weight: 600; }
+      .v-null    { color: var(--muted); font-style: italic; }
+      .v-empty   { color: var(--muted); }
+      .v-muted   { color: var(--muted); font-style: italic; }
+      .frame-tag {
         display: inline-block;
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--chip-bg);
+        color: var(--chip-fg);
+        margin-left: 4px;
+        vertical-align: middle;
       }
-      
-      /* Good (Green) */
-      .metric-good {
-        background: #d4f4dd;
-        color: #0a5d2c;
+      .status-dot {
+        width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+        background: var(--unknown-line);
       }
-      .metric-good .status-dot {
-        background: #0cce6b;
+      .metric-row.good .status-dot { background: var(--good-line); }
+      .metric-row.needs-improvement .status-dot { background: var(--warn-line); }
+      .metric-row.poor .status-dot { background: var(--poor-line); }
+      .metric-cumulative {
+        font-size: 10px;
+        background: var(--chip-bg);
+        color: var(--muted);
+        padding: 1px 6px;
+        border-radius: 4px;
       }
-      .metric-row.good {
-        background: #f0fdf4;
+      .metric-value {
+        font-family: 'SF Mono', Menlo, Consolas, monospace;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 5px;
+        background: var(--unknown-bg);
+        color: var(--unknown-fg);
       }
-      
-      /* Needs Improvement (Yellow/Orange) */
-      .metric-needs-improvement {
-        background: #fef3c7;
-        color: #92400e;
+      .metric-row.good .metric-value { background: var(--good-bg); color: var(--good-fg); }
+      .metric-row.needs-improvement .metric-value { background: var(--warn-bg); color: var(--warn-fg); }
+      .metric-row.poor .metric-value { background: var(--poor-bg); color: var(--poor-fg); }
+      .metric-unit { font-size: 11px; opacity: 0.7; margin-left: 3px; }
+      .empty { color: var(--muted); font-style: italic; padding: 16px; text-align: center; }
+      .paused-banner {
+        font-size: 12px;
+        padding: 7px 11px;
+        border-radius: 6px;
+        background: var(--warn-bg);
+        color: var(--warn-fg);
+        margin-bottom: 10px;
       }
-      .metric-needs-improvement .status-dot {
-        background: #f59e0b;
-      }
-      .metric-row.needs-improvement {
-        background: #fffbeb;
-      }
-      
-      /* Poor (Red) */
-      .metric-poor {
-        background: #fee2e2;
-        color: #991b1b;
-      }
-      .metric-poor .status-dot {
-        background: #ef4444;
-      }
-      .metric-row.poor {
-        background: #fef2f2;
-      }
+      .hidden { display: none; }
     </style>
   </head>
   <body>
     <h3>Shopify Web Vitals Monitor</h3>
-    <div class="muted">Source: <code>monorail-edge.shopifysvc.com/unstable/produce_batch</code></div>
+    <div class="muted endpoint">Measured in-page via <code>web-vitals</code> library</div>
+
     <div class="controls">
-      <button id="refresh">Refresh</button>
+      <button id="pause">Pause</button>
       <button id="clear">Clear</button>
+      <button id="console-logs" title="Print web-vitals to the page console (DevTools)">Console logs</button>
+      <span class="spacer"></span>
+      <button id="theme" class="icon" title="Toggle theme">Dark mode</button>
     </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="paused-banner" class="paused-banner hidden">Capture is paused — incoming metrics are being ignored.</div>
+
     <div id="meta" class="muted"></div>
     <div id="list"></div>
 

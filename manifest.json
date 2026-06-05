@@ -1,13 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Shopify Web Vitals Monitor",
-  "version": "1.0.0",
-  "description": "Monitor Core Web Vitals of your Shopify embedded app. Helps developers meet Built for Shopify performance requirements.",
-  "permissions": ["webRequest", "storage", "sidePanel"],
-  "host_permissions": [
-    "https://monorail-edge.shopifysvc.com/*",
-    "https://admin.shopify.com/*",
-    "https://*.myshopify.com/*"
+  "version": "2.0.0",
+  "description": "Monitor Core Web Vitals of your Shopify embedded app using the official web-vitals library.",
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["vendor/web-vitals.attribution.iife.js", "content_script.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
   ],
   "background": {
     "service_worker": "service_worker.js"

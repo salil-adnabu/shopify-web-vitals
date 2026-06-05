@@ -10,6 +10,14 @@ This guide will help you install the Shopify Web Vitals Monitor extension in Chr
 2. Download the latest `shopify-web-vitals-vX.X.X.zip` file
 3. Save it to your Downloads folder or Desktop
 
+> **Building from source?** Before loading the unpacked folder, fetch the bundled `web-vitals` library:
+>
+> ```powershell
+> Invoke-WebRequest -Uri "https://unpkg.com/web-vitals@4/dist/web-vitals.attribution.iife.js" -OutFile "vendor/web-vitals.attribution.iife.js"
+> ```
+>
+> See `vendor/README.md` for details. Releases bundled via `build.sh` include this file already.
+
 ### Step 2: Extract the ZIP File
 
 **Windows:**
@@ -81,8 +89,8 @@ In the Extensions page:
 
 ### No metrics appearing
 - Make sure you're on a Shopify Admin page with an embedded app
+- Confirm `vendor/web-vitals.attribution.iife.js` exists in the extension folder. If missing, the page console will show `[Shopify Web Vitals] web-vitals library not loaded`. Re-fetch it (see Step 1) and reload the extension.
 - Try refreshing the page
-- Click "Refresh" button in the side panel
 
 ## Updating the Extension
 
