@@ -17,13 +17,24 @@ rm -f *.zip
 # Create build directory
 mkdir -p "$BUILD_DIR/$EXTENSION_NAME"
 
+# Ensure vendored web-vitals library is present
+if [ ! -f "vendor/web-vitals.attribution.iife.js" ]; then
+  echo "Fetching web-vitals library..."
+  curl -L --fail -o vendor/web-vitals.attribution.iife.js \
+    https://unpkg.com/web-vitals@4/dist/web-vitals.attribution.iife.js \
+    || { echo "Failed to download web-vitals; see vendor/README.md"; exit 1; }
+fi
+
 # Copy essential extension files
 echo "Copying extension files..."
 cp manifest.json "$BUILD_DIR/$EXTENSION_NAME/"
 cp service_worker.js "$BUILD_DIR/$EXTENSION_NAME/"
+cp content_script.js "$BUILD_DIR/$EXTENSION_NAME/"
 cp panel.html "$BUILD_DIR/$EXTENSION_NAME/"
 cp panel.js "$BUILD_DIR/$EXTENSION_NAME/"
 cp LICENSE "$BUILD_DIR/$EXTENSION_NAME/"
+mkdir -p "$BUILD_DIR/$EXTENSION_NAME/vendor"
+cp vendor/web-vitals.attribution.iife.js "$BUILD_DIR/$EXTENSION_NAME/vendor/"
 
 # Create ZIP file
 echo "Creating ZIP file..."

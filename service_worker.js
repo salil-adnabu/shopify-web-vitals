@@ -1,100 +1,69 @@
-// Service Worker initialization
+const STORAGE_CAPTURES = "webVitalsCaptures";
+const STORAGE_PAUSED = "capturePaused";
+const MAX_CAPTURES = 300;
 
-function decodeBody(rawParts) {
-  try {
-    const chunks = rawParts.map(p => new Uint8Array(p.bytes));
-    let totalLen = 0;
-    for (const c of chunks) totalLen += c.length;
-    const merged = new Uint8Array(totalLen);
-    let offset = 0;
-    for (const c of chunks) { merged.set(c, offset); offset += c.length; }
-    return new TextDecoder("utf-8").decode(merged);
-  } catch {
-    return null;
-  }
-}
-
-function extractMetrics(payloadJson) {
-  const TARGET = "app_bridge_embedded_apps_performance_metrics/1.1";
-  const out = [];
-  if (!payloadJson || !Array.isArray(payloadJson.events)) return out;
-  for (const ev of payloadJson.events) {
-    if (ev?.schema_id === TARGET) {
-      const p = ev.payload || {};
-      if (p.metric_name != null || p.value != null) {
-        out.push({ metric_name: p.metric_name ?? "", value: p.value ?? "" });
-      }
-    }
-  }
-  return out;
-}
-
-// Open side panel when extension icon is clicked
-chrome.action.onClicked.addListener((tab) => {
-  chrome.sidePanel.open({ windowId: tab.windowId });
+chrome.runtime.onInstalled.addListener(() => {
+    chrome.sidePanel
+        .setPanelBehavior({ openPanelOnActionClick: true })
+        .catch(() => {});
 });
 
-// Track all requests for debugging
-let requestCounter = 0;
+async function isPaused() {
+    const { [STORAGE_PAUSED]: paused = false } =
+        await chrome.storage.local.get(STORAGE_PAUSED);
+    return paused;
+}
 
-chrome.webRequest.onBeforeRequest.addListener(
-  async (details) => {
-    if (details.method !== "POST") return;
+let writeQueue = Promise.resolve();
 
-    requestCounter++;
-
-    const rb = details.requestBody;
-    if (!rb) return;
-
-    let jsonStr = null;
-    if (rb.raw && rb.raw.length > 0) {
-      jsonStr = decodeBody(rb.raw);
-    }
-    
-    if (!jsonStr) return;
-
-    let parsed;
-    try {
-      parsed = JSON.parse(jsonStr);
-    } catch (e) {
-      return;
-    }
-
-    const metrics = extractMetrics(parsed);
-    
-    // Only store if we have metrics
-    if (metrics.length === 0) return;
-    
-    const payload = {
-      capturedAt: Date.now(),
-      url: details.url,
-      metrics,
-      hasMetrics: true,
-      totalEvents: parsed.events?.length || 0,
-      requestNumber: requestCounter
-    };
-
-    // Get existing captures and append new one
-    const { monorailCaptures = [] } = await chrome.storage.local.get("monorailCaptures");
-    monorailCaptures.push(payload);
-    
-    // Keep only last 100 captures to avoid storage issues
-    if (monorailCaptures.length > 100) {
-      monorailCaptures.shift();
-    }
-    
-    await chrome.storage.local.set({ 
-      monorailCaptures,
-      monorailLatest: payload // Keep for backward compatibility
+function storeCapture(capture) {
+    const next = writeQueue.then(async () => {
+        const { [STORAGE_CAPTURES]: existing = [] } =
+            await chrome.storage.local.get(STORAGE_CAPTURES);
+        const captures = existing.concat([capture]);
+        if (captures.length > MAX_CAPTURES) {
+            captures.splice(0, captures.length - MAX_CAPTURES);
+        }
+        await chrome.storage.local.set({ [STORAGE_CAPTURES]: captures });
     });
-    
-    chrome.runtime.sendMessage({ type: "MONORAIL_CAPTURED", payload, allCaptures: monorailCaptures });
-
-    // Show metrics count in badge
-    chrome.action.setBadgeText({ 
-      text: String(metrics.length)
+    writeQueue = next.catch(e => {
+        console.error("[SWV SW] storeCapture queue error:", e);
     });
-  },
-  { urls: ["https://monorail-edge.shopifysvc.com/unstable/produce_batch"] },
-  ["requestBody"]
-);
+    return next;
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg?.type !== "WEB_VITAL" || !msg.payload) return false;
+    (async () => {
+        try {
+            if (await isPaused()) {
+                sendResponse({ ok: true, paused: true });
+                return;
+            }
+            await storeCapture({
+                ...msg.payload,
+                tabId: sender.tab?.id ?? null,
+                frameId: sender.frameId ?? null,
+                receivedAt: Date.now()
+            });
+            sendResponse({ ok: true });
+        } catch (e) {
+            console.error("[SWV SW] storeCapture failed:", e);
+            sendResponse({ ok: false, error: String(e?.message || e) });
+        }
+    })();
+    return true;
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[STORAGE_CAPTURES]) return;
+    const captures = changes[STORAGE_CAPTURES].newValue || [];
+    const latestByMetric = new Map();
+    for (const c of captures) {
+        const key = c.id || `${c.sessionId}:${c.name}`;
+        latestByMetric.set(key, c);
+    }
+    const poor = [...latestByMetric.values()].filter(c => c.rating === "poor").length;
+    chrome.action.setBadgeBackgroundColor({ color: "#ef4444" });
+    chrome.action.setBadgeText({ text: poor > 0 ? String(poor) : "" });
+});
